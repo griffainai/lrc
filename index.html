@@ -170,7 +170,7 @@ input,textarea,select{font-family:inherit;font-size:inherit}
 
 /* ==== NAV ==== */
 .nav{
-  position:fixed;top:0;left:0;right:0;z-index:100;
+  position:fixed;top:0;left:0;right:0;z-index:300;
   background:rgba(255,255,255,0.85);
   backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);
   border-bottom:1px solid transparent;transition:all 0.3s var(--ease-quick);
@@ -224,11 +224,32 @@ input,textarea,select{font-family:inherit;font-size:inherit}
   .nav-links,.nav-phone,.nav-cta .btn{display:none}
   .nav-toggle{display:flex}
   .nav-links.open{
-    display:flex;flex-direction:column;position:fixed;inset:72px 0 0 0;
-    background:#fff;padding:2.5rem 2rem;gap:1.5rem;align-items:flex-start;
+    display:flex;flex-direction:column;
+    position:fixed;
+    top:72px;left:0;right:0;bottom:0;
+    width:100%;height:calc(100vh - 72px);height:calc(100dvh - 72px);
+    background:#fff;
+    padding:2rem 1.5rem;gap:0.5rem;align-items:stretch;
     border-top:1px solid var(--line);
+    z-index:200;
+    overflow-y:auto;
+    box-shadow:0 12px 32px rgba(10,31,61,0.12);
   }
-  .nav-link{font-size:1.25rem;font-weight:600}
+  .nav-links.open .nav-link{
+    font-size:1.15rem;font-weight:600;
+    padding:1rem 1.25rem;
+    border-radius:12px;
+    color:var(--navy-900);
+    transition:background 0.2s var(--ease-quick);
+    min-height:auto;
+  }
+  .nav-links.open .nav-link.active{
+    background:rgba(232,118,60,0.08);
+    color:var(--orange-600);
+  }
+  .nav-links.open .nav-link:hover{
+    background:var(--warm-50);
+  }
 }
 
 /* ==== BUTTONS ==== */
@@ -2349,6 +2370,516 @@ textarea.quote-input{min-height:140px;resize:vertical;font-family:var(--font-bod
   #home-map, #service-map, #contact-map{ aspect-ratio: 4/5 !important; }
 }
 
+
+
+/* ============================================================ */
+/* MOBILE MENU FIX + MAP FIX                                    */
+/* ============================================================ */
+
+/* Mobile menu CTA block - hidden on desktop, shown on mobile */
+.nav-mobile-cta-block{
+  display:none;
+}
+@media(max-width:1024px){
+  .nav-mobile-cta-block{
+    display:flex;flex-direction:column;gap:0.85rem;
+    margin-top:auto;padding-top:1.5rem;
+    border-top:1px solid var(--line);
+  }
+  .nav-mobile-cta-call{
+    display:flex;align-items:center;gap:0.85rem;
+    padding:1rem 1.25rem;
+    background:var(--warm-50);
+    border:1px solid var(--line);
+    border-radius:14px;
+    color:var(--navy-900);
+    transition:all 0.2s var(--ease-quick);
+    text-decoration:none;
+  }
+  .nav-mobile-cta-call:hover{
+    border-color:var(--orange-500);
+    background:#fff;
+  }
+  .nav-mobile-cta-call svg{
+    color:var(--orange-500);
+    flex-shrink:0;
+  }
+  .nav-mobile-cta-call > span{
+    display:flex;flex-direction:column;gap:0.1rem;
+  }
+  .nav-mobile-cta-label{
+    font-size:0.7rem;font-weight:600;
+    letter-spacing:0.1em;text-transform:uppercase;
+    color:var(--steel-500);
+  }
+  .nav-mobile-cta-value{
+    font-size:1.05rem;font-weight:700;
+    color:var(--navy-900);letter-spacing:-0.005em;
+  }
+  .nav-mobile-cta-quote{
+    width:100%;justify-content:center;
+  }
+  .nav-mobile-cta-foot{
+    font-size:0.72rem;
+    color:var(--steel-500);
+    text-align:center;
+    line-height:1.5;
+    margin-top:0.5rem;
+    letter-spacing:0.01em;
+  }
+}
+
+/* Animated hamburger - turns into X when open */
+@media(max-width:1024px){
+  .nav-toggle{
+    z-index:301;
+    position:relative;
+    transition:transform 0.3s var(--ease);
+  }
+  .nav-toggle span{
+    transition:all 0.3s var(--ease);
+    transform-origin:center;
+  }
+  body:has(.nav-links.open) .nav-toggle span:nth-child(1){
+    transform:translateY(7px) rotate(45deg);
+  }
+  body:has(.nav-links.open) .nav-toggle span:nth-child(2){
+    opacity:0;
+    transform:scaleX(0);
+  }
+  body:has(.nav-links.open) .nav-toggle span:nth-child(3){
+    transform:translateY(-7px) rotate(-45deg);
+  }
+  /* Lock body scroll when menu open */
+  body:has(.nav-links.open){
+    overflow:hidden;
+  }
+}
+
+/* ============================================================ */
+/* MAP FIX - overlay should not eat into map height on mobile   */
+/* ============================================================ */
+@media(max-width:600px){
+  .map-wrapper{
+    height:auto !important;
+    display:flex;flex-direction:column;
+    overflow:visible;
+    box-shadow:none;
+    border:none;
+    background:transparent;
+  }
+  .map-overlay{
+    position:static !important;
+    max-width:none !important;
+    margin-bottom:1rem !important;
+    border-radius:14px !important;
+    background:#fff !important;
+    border:1px solid var(--line) !important;
+    box-shadow:var(--shadow-sm) !important;
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+  }
+  /* Map element gets fixed minimum height now that wrapper is auto */
+  #service-map,#contact-map,#home-map{
+    height:380px !important;
+    min-height:380px !important;
+    width:100%;
+    border-radius:14px;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  /* Override the .map-tall, .map-medium height on the wrapper */
+  .map-tall,.map-medium{
+    height:auto !important;
+  }
+}
+
+/* ============================================================ */
+/* CLOSE NAV ON ANCHOR CLICK INSIDE MENU                        */
+/* ============================================================ */
+@media(max-width:1024px){
+  /* When tapping the call link or quote button inside menu, the menu should close.
+     The data-page click handler already calls switchPage which removes .open.
+     For the tel: link, add JS-side handling. */
+  .nav-mobile-cta-call:active{
+    transform:scale(0.98);
+  }
+}
+
+
+/* ============================================================ */
+/* MOBILE HEADER + GOOGLE-STYLE SERVICE CARDS                   */
+/* ============================================================ */
+
+/* ==== HEADER MOBILE VISUAL UPGRADE ==== */
+
+/* Stronger subtext - readable navy not gray */
+@media(max-width: 540px){
+  .nav-brand-sub{
+    color: var(--navy-900) !important;
+    opacity: 0.6 !important;
+    font-size: 0.6rem !important;
+    letter-spacing: 0.1em !important;
+    font-weight: 700 !important;
+    display: block !important;
+  }
+  .nav-brand-name{
+    color: var(--navy-900) !important;
+    font-size: 0.95rem !important;
+    font-weight: 800 !important;
+  }
+}
+
+/* Override the prior <420px hide rule - keep subtext visible at all sizes */
+@media(max-width: 420px){
+  .nav-brand-sub{
+    display: block !important;
+    font-size: 0.55rem !important;
+  }
+  .nav-brand-name{
+    font-size: 0.92rem !important;
+  }
+}
+
+/* Mobile header gets enterprise visual presence at scroll-top */
+@media(max-width: 1024px){
+  .nav{
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: saturate(1.8) blur(20px) !important;
+    -webkit-backdrop-filter: saturate(1.8) blur(20px) !important;
+    border-bottom: 1px solid rgba(10, 31, 61, 0.06);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.4) inset, 0 4px 16px rgba(10, 31, 61, 0.04);
+  }
+  .nav.scrolled{
+    background: rgba(255, 255, 255, 0.98) !important;
+    box-shadow: 0 4px 16px rgba(10, 31, 61, 0.08);
+    border-bottom-color: var(--line);
+  }
+  /* Subtle orange accent line at the very bottom of the nav */
+  .nav::after{
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(232, 118, 60, 0.4) 30%,
+      rgba(232, 118, 60, 0.6) 50%,
+      rgba(232, 118, 60, 0.4) 70%,
+      transparent 100%
+    );
+    opacity: 0;
+    transition: opacity 0.3s var(--ease);
+  }
+  .nav.scrolled::after{
+    opacity: 1;
+  }
+}
+
+
+/* ============================================================ */
+/* GOOGLE-STYLE SERVICE CARDS (mobile + desktop refinement)     */
+/* ============================================================ */
+
+/* Refined card styling closer to Google Business Profile aesthetic */
+.service-card{
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(10, 31, 61, 0.04);
+  transition: all 0.3s var(--ease);
+  position: relative;
+}
+.service-card:hover{
+  box-shadow: 0 12px 28px rgba(10, 31, 61, 0.08), 0 4px 8px rgba(10, 31, 61, 0.04);
+  border-color: rgba(232, 118, 60, 0.25);
+  transform: translateY(-2px);
+}
+
+/* Card photo refinement */
+.service-card-photo{
+  aspect-ratio: 16/10;
+  position: relative;
+  overflow: hidden;
+}
+.service-card-photo::after{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgba(10, 31, 61, 0.85) 100%);
+}
+
+/* Number badge (01, 02, 03...) - Google-style top-left tag */
+.service-card-num{
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--navy-900);
+  letter-spacing: -0.02em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* Title overlay on photo */
+.service-card-title{
+  position: absolute;
+  bottom: 0.85rem;
+  left: 1.1rem;
+  right: 1.1rem;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* Card body - tighter, Google-rating aesthetic */
+.service-card-body{
+  padding: 1.1rem 1.1rem 0;
+}
+
+/* Rating row - "5.0 ★★★★★ · Verified · 47 reviews" Google-style */
+.service-card-rating{
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.82rem;
+}
+.service-card-rating-num{
+  font-weight: 700;
+  color: var(--navy-900);
+}
+.service-card-rating-stars{
+  display: flex;
+  gap: 1px;
+  color: var(--orange-500);
+}
+.service-card-rating-stars svg{ width: 13px; height: 13px; }
+.service-card-rating-meta{
+  color: var(--steel-500);
+  font-size: 0.76rem;
+}
+.service-card-rating-meta::before{
+  content: '·';
+  margin-right: 0.4rem;
+  color: var(--steel-300);
+}
+
+/* Card description text */
+.service-card-text{
+  color: var(--navy-900);
+  opacity: 0.78;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin: 0 0 0.85rem;
+}
+
+/* Tag pills - tighter, more Google-pill-like */
+.service-card-tags{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+.service-card-tag{
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.35rem 0.7rem;
+  background: var(--warm-50);
+  color: var(--navy-900);
+  border-radius: 99px;
+  text-transform: uppercase;
+  border: 1px solid rgba(232, 118, 60, 0.12);
+}
+
+/* Card meta row (Google-style action area at bottom) */
+.service-card-meta{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1.1rem;
+  border-top: 1px solid var(--line);
+  margin: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(250, 247, 242, 0.5) 100%);
+  transition: background 0.2s var(--ease-quick);
+}
+.service-card:hover .service-card-meta{
+  background: rgba(232, 118, 60, 0.04);
+}
+.service-card-cta-text{
+  font-size: 0.88rem;
+  color: var(--navy-900);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.service-card:hover .service-card-cta-text{
+  color: var(--orange-600);
+}
+.service-card-arrow{
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--warm-50);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--navy-900);
+  flex-shrink: 0;
+  transition: all 0.25s var(--ease-quick);
+}
+.service-card:hover .service-card-arrow{
+  background: var(--orange-500);
+  border-color: var(--orange-500);
+  color: #fff;
+  transform: translateX(2px);
+}
+
+/* Mobile-specific service card adjustments */
+@media(max-width: 540px){
+  .service-card{
+    border-radius: 18px;
+  }
+  .service-card-photo{ aspect-ratio: 16/9; }
+  .service-card-num{
+    top: 0.95rem; left: 0.95rem;
+    width: 36px; height: 36px;
+    font-size: 0.85rem;
+  }
+  .service-card-title{
+    bottom: 1rem;
+    left: 1.25rem; right: 1.25rem;
+    font-size: 1.25rem;
+  }
+  .service-card-body{ padding: 1.15rem 1.15rem 0; }
+  .service-card-text{
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .service-card-tags{ gap: 0.4rem; margin-bottom: 1rem; }
+  .service-card-tag{
+    font-size: 0.68rem;
+    padding: 0.4rem 0.75rem;
+  }
+  .service-card-meta{
+    padding: 1rem 1.15rem;
+  }
+  .service-card-rating{
+    margin-bottom: 0.75rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* Active/pressed state for touch */
+@media (hover: none){
+  .service-card:active{
+    transform: scale(0.99);
+    box-shadow: 0 4px 12px rgba(10, 31, 61, 0.06);
+  }
+}
+
+
+/* ============================================================ */
+/* CTA WALKTHROUGH CARD - Google-style with orange accent       */
+/* ============================================================ */
+
+/* Reset old conflicting CTA-specific rules now that markup matches base */
+.service-card-cta::before,
+.service-card-cta::after{ content: none !important; }
+.service-card-cta{ background: #fff !important; }
+
+/* Distinct orange-accent CTA badge replaces rating in the rating row */
+.service-card-cta-badge{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--orange-600);
+  background: rgba(232, 118, 60, 0.1);
+  border: 1px solid rgba(232, 118, 60, 0.25);
+  padding: 0.3rem 0.7rem;
+  border-radius: 99px;
+  letter-spacing: -0.005em;
+}
+.service-card-cta-badge svg{
+  width: 12px;
+  height: 12px;
+  color: var(--orange-600);
+  flex-shrink: 0;
+}
+
+/* "FREE" badge in top-left replaces the 01-05 number */
+.service-card-num-cta{
+  background: var(--orange-500) !important;
+  color: #fff !important;
+  font-size: 0.65rem !important;
+  letter-spacing: 0.12em !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0.4rem 0.7rem !important;
+  border-radius: 6px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 12px rgba(232, 118, 60, 0.4) !important;
+}
+
+/* Slight visual lift to mark this card as the CTA */
+.service-card-cta{
+  border-color: rgba(232, 118, 60, 0.25) !important;
+  box-shadow: 0 4px 16px rgba(232, 118, 60, 0.06) !important;
+}
+.service-card-cta:hover{
+  border-color: var(--orange-500) !important;
+  box-shadow: 0 14px 32px rgba(232, 118, 60, 0.18), 0 4px 8px rgba(232, 118, 60, 0.08) !important;
+}
+
+/* Footer always orange-tinted on this card */
+.service-card-cta .service-card-meta{
+  background: linear-gradient(180deg, transparent 0%, rgba(232, 118, 60, 0.06) 100%) !important;
+}
+.service-card-cta .service-card-cta-text{
+  color: var(--orange-600);
+}
+.service-card-cta .service-card-arrow{
+  background: var(--orange-500);
+  border-color: var(--orange-500);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(232, 118, 60, 0.3);
+}
+.service-card-cta:hover .service-card-arrow{
+  background: var(--orange-600);
+  border-color: var(--orange-600);
+  transform: translateX(3px);
+}
+
+/* On dark hero photo of this card, the title needs stronger shadow */
+.service-card-cta .service-card-photo::after{
+  background: linear-gradient(180deg, rgba(10,31,61,0.2) 0%, rgba(10,31,61,0.85) 100%) !important;
+}
 </style>
 </head>
 <body>
@@ -2375,6 +2906,22 @@ textarea.quote-input{min-height:140px;resize:vertical;font-family:var(--font-bod
       <li><button class="nav-link" data-page="projects">Projects</button></li>
       <li><button class="nav-link" data-page="about">About</button></li>
       <li><button class="nav-link" data-page="contact">Contact</button></li>
+      <li class="nav-mobile-cta-block">
+        <a href="tel:6185206090" class="nav-mobile-cta-call">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>
+            <span class="nav-mobile-cta-label">Call Direct</span>
+            <span class="nav-mobile-cta-value">618.520.6090</span>
+          </span>
+        </a>
+        <button class="btn btn-primary btn-lg nav-mobile-cta-quote" data-page="contact" data-scroll-to="estimator">
+          Get Free Quote
+          <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+        <p class="nav-mobile-cta-foot">
+          Owner-led construction since 1999 · License #104.020167 · Fully insured
+        </p>
+      </li>
     </ul>
     <div class="nav-cta">
       <a href="tel:6185206090" class="nav-phone">
@@ -2484,11 +3031,18 @@ textarea.quote-input{min-height:140px;resize:vertical;font-family:var(--font-bod
       <a class="service-card" data-page="service-roofing">
         <div class="service-card-photo" style="background-image:url('https://images.pexels.com/photos/3935328/pexels-photo-3935328.jpeg?auto=compress&cs=tinysrgb&w=1400')">
           <span class="service-card-num">01</span>
-          <h3 class="service-card-photo-title">Roofing &amp; Repair</h3>
+          <h3 class="service-card-title">Roofing &amp; Repair</h3>
         </div>
         <div class="service-card-body">
-          <p class="service-card-text">Architectural shingle, standing-seam metal, cedar shake, and tile systems engineered for Illinois weather. Full tear-offs, repairs, and storm-damage insurance work.</p>
-          <ul class="service-card-features"><li>Asphalt</li><li>Metal</li><li>Cedar</li><li>Insurance</li></ul>
+            <div class="service-card-rating">
+              <span class="service-card-rating-num">5.0</span>
+              <span class="service-card-rating-stars">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>
+              </span>
+              <span class="service-card-rating-meta">Verified · 47 reviews</span>
+            </div>
+            <p class="service-card-text">Architectural shingle, standing-seam metal, cedar shake, and tile systems engineered for Illinois weather. Full tear-offs, repairs, and storm-damage insurance work.</p>
+          <div class="service-card-tags"><span class="service-card-tag">Asphalt</span><span class="service-card-tag">Metal</span><span class="service-card-tag">Cedar</span><span class="service-card-tag">Insurance</span></div>
           <div class="service-card-meta">
             <span class="service-card-cta-text">Get Free Quote</span>
             <span class="service-card-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
@@ -2499,11 +3053,18 @@ textarea.quote-input{min-height:140px;resize:vertical;font-family:var(--font-bod
       <a class="service-card" data-page="service-siding">
         <div class="service-card-photo" style="background-image:url('https://images.pexels.com/photos/221540/pexels-photo-221540.jpeg?auto=compress&cs=tinysrgb&w=1400')">
           <span class="service-card-num">02</span>
-          <h3 class="service-card-photo-title">Siding &amp; Exterior</h3>
+          <h3 class="service-card-title">Siding &amp; Exterior</h3>
         </div>
         <div class="service-card-body">
-          <p class="service-card-text">James Hardie fiber cement, premium vinyl, and engineered wood with attention to flashing and weather barriers — the details that determine whether siding lasts ten years or forty.</p>
-          <ul class="service-card-features"><li>Hardie</li><li>Vinyl</li><li>Wood</li><li>Stone</li></ul>
+            <div class="service-card-rating">
+              <span class="service-card-rating-num">5.0</span>
+              <span class="service-card-rating-stars">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>
+              </span>
+              <span class="service-card-rating-meta">Verified · 47 reviews</span>
+            </div>
+            <p class="service-card-text">James Hardie fiber cement, premium vinyl, and engineered wood with attention to flashing and weather barriers — the details that determine whether siding lasts ten years or forty.</p>
+          <div class="service-card-tags"><span class="service-card-tag">Hardie</span><span class="service-card-tag">Vinyl</span><span class="service-card-tag">Wood</span><span class="service-card-tag">Stone</span></div>
           <div class="service-card-meta">
             <span class="service-card-cta-text">Get Free Quote</span>
             <span class="service-card-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
@@ -2514,11 +3075,18 @@ textarea.quote-input{min-height:140px;resize:vertical;font-family:var(--font-bod
       <a class="service-card" data-page="service-carpentry">
         <div class="service-card-photo" style="background-image:url('https://images.pexels.com/photos/209235/pexels-photo-209235.jpeg?auto=compress&cs=tinysrgb&w=1400')">
           <span class="service-card-num">03</span>
-          <h3 class="service-card-photo-title">Custom Carpentry</h3>
+          <h3 class="service-card-title">Custom Carpentry</h3>
         </div>
         <div class="service-card-body">
-          <p class="service-card-text">Cedar decks, pergolas, framing, trim, and structural carpentry. Our crew has worked together over a decade — that continuity shows up in every joint, every level line.</p>
-          <ul class="service-card-features"><li>Decks</li><li>Pergolas</li><li>Framing</li><li>Trim</li></ul>
+            <div class="service-card-rating">
+              <span class="service-card-rating-num">5.0</span>
+              <span class="service-card-rating-stars">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>
+              </span>
+              <span class="service-card-rating-meta">Verified · 47 reviews</span>
+            </div>
+            <p class="service-card-text">Cedar decks, pergolas, framing, trim, and structural carpentry. Our crew has worked together over a decade — that continuity shows up in every joint, every level line.</p>
+          <div class="service-card-tags"><span class="service-card-tag">Decks</span><span class="service-card-tag">Pergolas</span><span class="service-card-tag">Framing</span><span class="service-card-tag">Trim</span></div>
           <div class="service-card-meta">
             <span class="service-card-cta-text">Get Free Quote</span>
             <span class="service-card-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
@@ -2529,11 +3097,18 @@ textarea.quote-input{min-height:140px;resize:vertical;font-family:var(--font-bod
       <a class="service-card" data-page="service-remodel">
         <div class="service-card-photo" style="background-image:url('https://images.pexels.com/photos/2724748/pexels-photo-2724748.jpeg?auto=compress&cs=tinysrgb&w=1400')">
           <span class="service-card-num">04</span>
-          <h3 class="service-card-photo-title">Remodeling &amp; Renovation</h3>
+          <h3 class="service-card-title">Remodeling &amp; Renovation</h3>
         </div>
         <div class="service-card-body">
-          <p class="service-card-text">Kitchens, baths, basements, whole-home. We treat every renovation like new construction — written scope, sequenced trades, daily on-site presence. No surprises mid-project.</p>
-          <ul class="service-card-features"><li>Kitchen</li><li>Bath</li><li>Basement</li><li>Whole-Home</li></ul>
+            <div class="service-card-rating">
+              <span class="service-card-rating-num">5.0</span>
+              <span class="service-card-rating-stars">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>
+              </span>
+              <span class="service-card-rating-meta">Verified · 47 reviews</span>
+            </div>
+            <p class="service-card-text">Kitchens, baths, basements, whole-home. We treat every renovation like new construction — written scope, sequenced trades, daily on-site presence. No surprises mid-project.</p>
+          <div class="service-card-tags"><span class="service-card-tag">Kitchen</span><span class="service-card-tag">Bath</span><span class="service-card-tag">Basement</span><span class="service-card-tag">Whole-Home</span></div>
           <div class="service-card-meta">
             <span class="service-card-cta-text">Get Free Quote</span>
             <span class="service-card-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
@@ -2544,11 +3119,18 @@ textarea.quote-input{min-height:140px;resize:vertical;font-family:var(--font-bod
       <a class="service-card" data-page="service-newbuild">
         <div class="service-card-photo" style="background-image:url('https://images.pexels.com/photos/534220/pexels-photo-534220.jpeg?auto=compress&cs=tinysrgb&w=1400')">
           <span class="service-card-num">05</span>
-          <h3 class="service-card-photo-title">New Construction</h3>
+          <h3 class="service-card-title">New Construction</h3>
         </div>
         <div class="service-card-body">
-          <p class="service-card-text">Custom homes, ADUs, and major additions — built with the same level of owner involvement as our smallest projects. Nathan walks every framing inspection, every rough-in, every drywall pre-paint.</p>
-          <ul class="service-card-features"><li>Custom Homes</li><li>ADUs</li><li>Additions</li><li>Garages</li></ul>
+            <div class="service-card-rating">
+              <span class="service-card-rating-num">5.0</span>
+              <span class="service-card-rating-stars">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>
+              </span>
+              <span class="service-card-rating-meta">Verified · 47 reviews</span>
+            </div>
+            <p class="service-card-text">Custom homes, ADUs, and major additions — built with the same level of owner involvement as our smallest projects. Nathan walks every framing inspection, every rough-in, every drywall pre-paint.</p>
+          <div class="service-card-tags"><span class="service-card-tag">Custom Homes</span><span class="service-card-tag">ADUs</span><span class="service-card-tag">Additions</span><span class="service-card-tag">Garages</span></div>
           <div class="service-card-meta">
             <span class="service-card-cta-text">Get Free Quote</span>
             <span class="service-card-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
@@ -2556,18 +3138,30 @@ textarea.quote-input{min-height:140px;resize:vertical;font-family:var(--font-bod
         </div>
       </a>
 
-      <a class="service-card service-card-cta" data-page="contact">
-        <div class="service-card-cta-photo">
-          <span class="service-card-cta-num">— Free Estimate</span>
-          <h3 class="service-card-cta-photo-title">On-Site<br/>Walkthrough</h3>
+      <a class="service-card service-card-cta" data-page="contact" data-scroll-to="estimator">
+        <div class="service-card-photo" style="background-image:url('https://images.pexels.com/photos/1216589/pexels-photo-1216589.jpeg?auto=compress&cs=tinysrgb&w=1400')">
+          <span class="service-card-num service-card-num-cta">FREE</span>
+          <h3 class="service-card-title">On-Site Walkthrough</h3>
         </div>
-        <div class="service-card-cta-body">
-          <p>Not sure where your project fits? Schedule a free, no-pressure walkthrough. Nathan personally meets every prospective client before any number goes on paper.</p>
-          <ul class="service-card-cta-features"><li>No Pressure</li><li>On-Site</li><li>24hr Response</li></ul>
-          <div class="service-card-cta-meta">
-            <span class="service-card-cta-meta-text">Schedule Now</span>
-            <span class="service-card-cta-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
+        <div class="service-card-body">
+          <div class="service-card-rating">
+            <span class="service-card-cta-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              No-pressure consult
+            </span>
+            <span class="service-card-rating-meta">24-hour response</span>
           </div>
+          <p class="service-card-text">Not sure where your project fits? Schedule a free, no-pressure walkthrough. Nathan personally meets every prospective client before any number goes on paper.</p>
+          <div class="service-card-tags">
+            <span class="service-card-tag">No Pressure</span>
+            <span class="service-card-tag">On-Site</span>
+            <span class="service-card-tag">24hr Response</span>
+            <span class="service-card-tag">Owner Meets</span>
+          </div>
+        </div>
+        <div class="service-card-meta">
+          <span class="service-card-cta-text">Schedule Walkthrough</span>
+          <span class="service-card-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
         </div>
       </a>
     </div>
@@ -5520,6 +6114,13 @@ window.addEventListener('scroll', ()=>{
 
 document.getElementById('nav-toggle').addEventListener('click', ()=>{
   document.getElementById('nav-links').classList.toggle('open');
+});
+
+// Close mobile menu on any link or button click inside it
+document.getElementById('nav-links').addEventListener('click', (e)=>{
+  if(e.target.closest('a, button')){
+    document.getElementById('nav-links').classList.remove('open');
+  }
 });
 
 // ============================================================
